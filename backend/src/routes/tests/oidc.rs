@@ -603,7 +603,7 @@ async fn callback_failure_paths_do_not_link() {
         jsonwebtoken::encode(
             &jsonwebtoken::Header::new(jsonwebtoken::Algorithm::HS256),
             &json!({"iss": idp.issuer, "sub": "alice-subject", "aud": "client-id", "exp": crate::auth::oidc::now() + 3600}),
-            &jsonwebtoken::EncodingKey::from_secret(b"secret"),
+            &jsonwebtoken::EncodingKey::from_secret(b"secret").unwrap(),
         )
         .unwrap(),
     ] {

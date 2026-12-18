@@ -33,7 +33,8 @@ use base64::Engine;
 use hkdf::Hkdf;
 use p256::ecdsa::signature::Signer;
 use p256::ecdsa::{Signature, SigningKey};
-use p256::elliptic_curve::sec1::ToEncodedPoint;
+use p256::elliptic_curve::Generate;
+use p256::elliptic_curve::sec1::ToSec1Point;
 use p256::{PublicKey, SecretKey};
 use rand::RngCore;
 use serde::{Deserialize, Serialize};
@@ -442,7 +443,7 @@ impl WebPush {
         native: Option<crate::native_push::Relay>,
         db_pool_manager: Arc<db::pool::DbPoolManager>,
     ) -> Self {
-        let public = secret.public_key().to_encoded_point(false);
+        let public = secret.public_key().to_sec1_point(false);
         WebPush {
             store,
             vapid: SigningKey::from(secret),
@@ -1487,7 +1488,7 @@ fn encrypt(ua_public: &[u8], auth_secret: &[u8], plaintext: &[u8]) -> Result<Vec
 fn encrypt_padded(ua_public: &[u8], auth_secret: &[u8], plaintext: &[u8], record_len: usize) -> Result<Vec<u8>, String> {
     let mut salt = [0u8; 16];
     rand::rng().fill_bytes(&mut salt);
-    let as_secret = SecretKey::random(&mut p256::elliptic_curve::rand_core::OsRng);
+    let as_secret = SecretKey::generate();
     encrypt_with(ua_public, auth_secret, plaintext, &as_secret, &salt, record_len)
 }
 
@@ -1500,7 +1501,7 @@ fn encrypt_with(
     record_len: usize,
 ) -> Result<Vec<u8>, String> {
     let ua_key = PublicKey::from_sec1_bytes(ua_public).map_err(|_| "invalid browser push key".to_string())?;
-    let as_public = as_secret.public_key().to_encoded_point(false);
+    let as_public = as_secret.public_key().to_sec1_point(false);
     let shared = p256::ecdh::diffie_hellman(as_secret.to_nonzero_scalar(), ua_key.as_affine());
 
     // IKM = HKDF(auth_secret, ecdh_secret, "WebPush: info\0" || ua_public || as_public)
@@ -1579,7 +1580,7 @@ mod tests {
         assert_eq!(&rest[..4], &4096u32.to_be_bytes());
         assert_eq!(rest[4], 65);
         let (as_public, ct) = rest[5..].split_at(65);
-        let ua_public = ua_secret.public_key().to_encoded_point(false);
+        let ua_public = ua_secret.public_key().to_sec1_point(false);
         let shared = p256::ecdh::diffie_hellman(ua_secret.to_nonzero_scalar(), PublicKey::from_sec1_bytes(as_public).unwrap().as_affine());
         let mut info = b"WebPush: info\0".to_vec();
         info.extend_from_slice(ua_public.as_bytes());
@@ -1599,8 +1600,8 @@ mod tests {
     }
 
     fn test_keys() -> (SecretKey, String, [u8; 16], String) {
-        let secret = SecretKey::random(&mut p256::elliptic_curve::rand_core::OsRng);
-        let public = B64.encode(secret.public_key().to_encoded_point(false).as_bytes());
+        let secret = SecretKey::generate();
+        let public = B64.encode(secret.public_key().to_sec1_point(false).as_bytes());
         let mut auth = [0u8; 16];
         rand::rng().fill_bytes(&mut auth);
         let auth_b64 = B64.encode(auth);
@@ -1811,7 +1812,7 @@ mod tests {
         let (url, seen) = fake_relay().await;
         let relay = crate::native_push::Relay::new(&url, Duration::from_millis(300)).unwrap();
         let store = PushStore::new(&dir, Arc::clone(&pool));
-        let vapid = SecretKey::random(&mut p256::elliptic_curve::rand_core::OsRng);
+        let vapid = SecretKey::generate();
         let push = WebPush::with_parts(store, vapid, String::new(), reqwest::Client::new(), Some(relay), pool);
         assert!(push.native_enabled());
 
@@ -1909,7 +1910,7 @@ mod tests {
 
         let relay = crate::native_push::Relay::new(&url, Duration::from_secs(5)).unwrap();
         let store = PushStore::new(&dir, Arc::clone(&pool));
-        let vapid = SecretKey::random(&mut p256::elliptic_curve::rand_core::OsRng);
+        let vapid = SecretKey::generate();
         let push = Arc::new(WebPush::with_parts(store, vapid, String::new(), reqwest::Client::new(), Some(relay), Arc::clone(&pool)));
         let (secret, public, auth, auth_b64) = test_keys();
         let (_, bpublic, _, bauth) = test_keys();
@@ -1989,7 +1990,7 @@ mod tests {
 
         let relay = crate::native_push::Relay::new(&url, Duration::from_secs(5)).unwrap();
         let store = PushStore::new(&dir, Arc::clone(&pool));
-        let vapid = SecretKey::random(&mut p256::elliptic_curve::rand_core::OsRng);
+        let vapid = SecretKey::generate();
         let push = WebPush::with_parts(store, vapid, String::new(), reqwest::Client::new(), Some(relay), Arc::clone(&pool));
         let (secret, public, auth, auth_b64) = test_keys();
         let (bsecret, bpublic, bauth, bauth_b64) = test_keys();

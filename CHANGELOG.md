@@ -17,6 +17,7 @@ version may change configuration or behaviour. Details of each change are in
 ### Changed
 
 - **Notes in the demo.** The public demo has an example notebook (a project tree, a launch plan with a table and a Mermaid diagram, recipes, templates and a journal of day notes) that visitors can write in and arrange; uploading attachments, emptying the trash and Trilium imports stay off. `DEMO_MODE` no longer turns Notes off.
+- **Security updates.** Updated the bundled libraries and the optional Caddy image to patched versions, including mail sending, TLS, OpenID Connect sign-in, the rich-text editor and HTTP/2. Nothing changes in the settings.
 
 ## [0.20.0] – 2026-12-17
 

@@ -210,7 +210,7 @@ services:
   caddy:
     # Optional HTTPS with automatic certificates: `docker compose --profile
     # caddy up -d`. Needs RAVE_DOMAIN pointing at this host and ports 80/443.
-    image: ${CADDY_IMAGE:-caddy:2.10}
+    image: ${CADDY_IMAGE:-caddy:2.11.9}
     profiles: ["caddy"]
     restart: unless-stopped
     depends_on:

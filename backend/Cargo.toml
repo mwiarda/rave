@@ -9,7 +9,7 @@ tokio = { version = "1", features = ["full"] }
 socket2 = { version = "0.6", features = ["all"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-jsonwebtoken = "9"
+jsonwebtoken = { version = "12", features = ["rust_crypto"] }
 figment = { version = "0.10", features = ["env", "toml"] }
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["json", "env-filter"] }
@@ -70,7 +70,7 @@ r2d2 = "0.8.10"
 # Without is-valid (a default since 0.34): checking a connection out of the
 # pool runs no "SELECT 1", as before.
 r2d2_sqlite = { version = "0.36", default-features = false, features = ["bundled"] }
-p256 = { version = "0.13", features = ["ecdh", "ecdsa"] }
+p256 = { version = "0.14", features = ["ecdh", "ecdsa"] }
 hkdf = "0.12"
 sha2_10 = { package = "sha2", version = "0.10" }
 psl = "2"

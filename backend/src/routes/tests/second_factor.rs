@@ -65,7 +65,7 @@ impl SoftKey {
     }
 
     fn cose_key(&self) -> Vec<u8> {
-        let point = self.key.verifying_key().to_encoded_point(false);
+        let point = self.key.verifying_key().to_sec1_point(false);
         // {1: 2 (EC2), 3: -7 (ES256), -1: 1 (P-256), -2: x, -3: y}
         [
             vec![0xa5, 0x01, 0x02, 0x03, 0x26, 0x20, 0x01, 0x21],
